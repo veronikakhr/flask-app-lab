@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SelectField, BooleanField, SubmitField
+from wtforms import StringField, TextAreaField, SelectField, BooleanField, SubmitField, SelectMultipleField
 from wtforms.fields import DateTimeLocalField
 from wtforms.validators import DataRequired, Length
 from datetime import datetime
@@ -33,5 +33,9 @@ class PostForm(FlaskForm):
                                ('other', 'Інше')
                            ],
                            validators=[DataRequired(message="Оберіть категорію")])
+    
+    author_id = SelectField('Автор', coerce=int, validators=[DataRequired(message="Оберіть автора")])
+    
+    tags = SelectMultipleField('Теги', coerce=int)
     
     submit = SubmitField('Зберегти')

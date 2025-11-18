@@ -3,13 +3,32 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
 from config import config
+from sqlalchemy import MetaData
+from sqlalchemy.orm import DeclarativeBase
 
-db = SQLAlchemy()
+
+class Base(DeclarativeBase):
+    metadata = MetaData(naming_convention={
+        "ix": 'ix_%(column_0_label)s',
+        "uq": "uq_%(table_name)s_%(column_0_name)s",
+        "ck": "ck_%(table_name)s_%(constraint_name)s",
+        "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+        "pk": "pk_%(table_name)s"
+    })
+
+
+db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
 csrf = CSRFProtect()
 
 
 def create_app(config_name='default'):
+    """
+    Application Factory для створення Flask застосунку
+    
+    Args:
+        config_name: назва конфігурації ('development', 'testing', 'production')
+    """
     app = Flask(__name__)
     
     app.config.from_object(config[config_name])
@@ -17,6 +36,10 @@ def create_app(config_name='default'):
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
+    
+    with app.app_context():
+        from app.posts.models import Post, User, Tag
+        from app.products.models import Product, Category
     
     from app.users import users_bp
     app.register_blueprint(users_bp, url_prefix='/users')

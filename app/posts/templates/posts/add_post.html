@@ -5,9 +5,9 @@
 <div class="container mt-4">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="card">
+            <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white">
-                    <h3>{% if post %}Редагувати пост{% else %}Створити новий пост{% endif %}</h3>
+                    <h3 class="mb-0">{% if post %}Редагувати пост{% else %}Створити новий пост{% endif %}</h3>
                 </div>
                 <div class="card-body">
                     <form method="POST" novalidate>
@@ -15,9 +15,24 @@
                         
                         {{ render_field(form.title) }}
                         
-                        {{ render_field(form.content, {'rows': '10'}) }}
+                        {{ render_field(form.content, rows='10') }}
                         
-                        {{ render_field(form.category) }}
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ render_field(form.category, class="form-select") }}
+                            </div>
+                            <div class="col-md-6">
+                                {# Пункт 8: Вибір автора #}
+                                {{ render_field(form.author_id, class="form-select") }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {# Пункт 11: Множинний вибір тегів #}
+                            {# size=5 робить список розгорнутим #}
+                            {{ render_field(form.tags, class="form-select", size="5") }}
+                            <small class="text-muted">Затисніть Ctrl (або Cmd на Mac), щоб вибрати кілька тегів.</small>
+                        </div>
                         
                         {{ render_field(form.publish_date) }}
                         
@@ -26,13 +41,13 @@
                             {{ form.enabled.label(class="form-check-label") }}
                         </div>
                         
-                        <div class="d-grid gap-2">
+                        <div class="d-grid gap-2 mt-4">
                             {{ form.submit(class="btn btn-primary btn-lg") }}
                         </div>
                     </form>
                 </div>
-                <div class="card-footer">
-                    <a href="{{ url_for('posts.list_posts') }}" class="btn btn-secondary">
+                <div class="card-footer text-end">
+                    <a href="{{ url_for('posts.list_posts') }}" class="btn btn-secondary btn-sm">
                         <i class="bi bi-arrow-left"></i> Скасувати
                     </a>
                 </div>

@@ -1,8 +1,8 @@
-"""Initial migration
+"""Add Post model
 
-Revision ID: d1efd8aa4d05
+Revision ID: 1a25d29593dd
 Revises: 
-Create Date: 2025-11-07 01:13:01.478091
+Create Date: 2025-11-13 01:35:48.675706
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'd1efd8aa4d05'
+revision = '1a25d29593dd'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -24,8 +24,8 @@ def upgrade():
     sa.Column('content', sa.Text(), nullable=False),
     sa.Column('posted', sa.DateTime(), nullable=False),
     sa.Column('category', sa.Enum('news', 'publication', 'tech', 'other', name='categoryenum'), nullable=False),
-    sa.Column('is_active', sa.Boolean(), nullable=True),
-    sa.Column('author', sa.String(length=20), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.Column('author', sa.String(length=20), nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
     # ### end Alembic commands ###
