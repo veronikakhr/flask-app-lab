@@ -1,37 +1,24 @@
 import os
-from dotenv import load_dotenv
+from pathlib import Path
 
-basedir = os.path.abspath(os.path.dirname(__file__))
-load_dotenv(os.path.join(basedir, '.env'))
-
+BASE_DIR = Path(__file__).parent.parent 
 
 class Config:
-    """Базова конфігурація"""
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'your_super_secret_key'
+    
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
+        f'sqlite:///{BASE_DIR / "dev_data.sqlite"}'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
-    WTF_CSRF_ENABLED = True
-
-
 class DevelopmentConfig(Config):
-    """Конфігурація для розробки"""
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///' + os.path.join(basedir, 'instance', 'dev_data.sqlite').replace('\\', '/')
-    SQLALCHEMY_ECHO = True  
-
 
 class TestingConfig(Config):
-    """Конфігурація для тестування"""
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///' + os.path.join(basedir, 'instance', 'test_data.sqlite').replace('\\', '/')
-    WTF_CSRF_ENABLED = False  
-
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:' 
 
 class ProductionConfig(Config):
-    """Конфігурація для продакшену"""
-    DEBUG = False
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///' + os.path.join(basedir, 'instance', 'data.sqlite').replace('\\', '/')
-
+    pass
 
 config = {
     'development': DevelopmentConfig,

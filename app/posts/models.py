@@ -1,9 +1,11 @@
-from app import db
+from app import db, bcrypt
 from datetime import datetime
 from enum import Enum as PyEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Text, Boolean, DateTime, Enum, Integer, ForeignKey, Table, Column
 from typing import Optional
+from flask_login import UserMixin
+
 
 post_tags = Table(
     'post_tags',
@@ -21,7 +23,7 @@ class CategoryEnum(PyEnum):
     other = "other"
 
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     """Модель користувача"""
     
     __tablename__ = 'users'
@@ -32,6 +34,14 @@ class User(db.Model):
     password: Mapped[str] = mapped_column(String(200), nullable=False)
     
     posts: Mapped[list["Post"]] = relationship(back_populates="author", cascade="all, delete-orphan")
+    
+    def set_password(self, password):
+        """Хешування пароля"""
+        self.password = bcrypt.generate_password_hash(password).decode('utf-8')
+    
+    def check_password(self, password):
+        """Перевірка пароля"""
+        return bcrypt.check_password_hash(self.password, password)
     
     def __repr__(self):
         return f"<User {self.id}: {self.username}>"

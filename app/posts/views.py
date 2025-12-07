@@ -2,7 +2,7 @@ from flask import render_template, redirect, url_for, flash, session, request
 from app import db
 from . import posts_bp
 from .models import Post, CategoryEnum, User, Tag
-from .forms import PostForm
+from app.posts.forms import PostForm  
 
 
 @posts_bp.route('/create', methods=['GET', 'POST'])
