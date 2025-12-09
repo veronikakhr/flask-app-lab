@@ -15,22 +15,20 @@
                         
                         {{ render_field(form.title) }}
                         
-                        {{ render_field(form.content, rows='10') }}
+                        {{ render_field(form.content) }}
                         
                         <div class="row">
                             <div class="col-md-6">
-                                {{ render_field(form.category, class="form-select") }}
+                                {{ render_field(form.category) }}
                             </div>
                             <div class="col-md-6">
-                                {# Пункт 8: Вибір автора #}
-                                {{ render_field(form.author_id, class="form-select") }}
+                                {# Вибір автора #}
+                                {{ render_field(form.author_id) }}
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            {# Пункт 11: Множинний вибір тегів #}
-                            {# size=5 робить список розгорнутим #}
-                            {{ render_field(form.tags, class="form-select", size="5") }}
+                            {{ render_field(form.tags) }}
                             <small class="text-muted">Затисніть Ctrl (або Cmd на Mac), щоб вибрати кілька тегів.</small>
                         </div>
                         

@@ -32,6 +32,9 @@ class User(UserMixin, db.Model):
     username: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     password: Mapped[str] = mapped_column(String(200), nullable=False)
+    image: Mapped[str] = mapped_column(String(200), nullable=True, default='profile_default.jpg')
+    about_me: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    last_seen: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     
     posts: Mapped[list["Post"]] = relationship(back_populates="author", cascade="all, delete-orphan")
     

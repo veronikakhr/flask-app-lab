@@ -9,21 +9,23 @@ class PostForm(FlaskForm):
     """Форма для створення та редагування поста"""
     
     title = StringField('Заголовок', 
-                        validators=[
-                            DataRequired(message="Заголовок обов'язковий"),
-                            Length(max=150, message="Заголовок не може перевищувати 150 символів")
-                        ])
+                         validators=[
+                             DataRequired(message="Заголовок обов'язковий"),
+                             Length(max=150, message="Заголовок не може перевищувати 150 символів")
+                         ])
     
     content = TextAreaField('Контент', 
                             validators=[
                                 DataRequired(message="Контент обов'язковий")
-                            ])
+                            ],
+                            render_kw={'rows': 10}
+                            )
     
     enabled = BooleanField('Активний пост', default=True)
     
     publish_date = DateTimeLocalField('Дата публікації', 
-                                      format='%Y-%m-%dT%H:%M',
-                                      default=datetime.utcnow)
+                                     format='%Y-%m-%dT%H:%M',
+                                     default=datetime.utcnow)
     
     category = SelectField('Категорія',
                            choices=[
@@ -36,6 +38,8 @@ class PostForm(FlaskForm):
     
     author_id = SelectField('Автор', coerce=int, validators=[DataRequired(message="Оберіть автора")])
     
-    tags = SelectMultipleField('Теги', coerce=int)
+    tags = SelectMultipleField('Теги', coerce=int,
+                               render_kw={'size': 5}
+                               )
     
     submit = SubmitField('Зберегти')

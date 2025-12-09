@@ -2,16 +2,21 @@
   <div class="mb-3">
     {{ field.label(class="form-label") }}
     
-    {# **kwargs автоматично підхоплює rows='10', size='5' і передає їх у поле #}
+    {% set input_class = 'form-control' %}
+    
+    {% if field.__class__.__name__ == 'SelectField' or field.__class__.__name__ == 'SelectMultipleField' %}
+        {% set input_class = 'form-select' %}
+    {% endif %}
+
     {% if field.errors %}
-      {{ field(class="form-control is-invalid", **kwargs) | safe }}
+      {{ field(class=input_class + ' is-invalid') | safe }}
       <div class="invalid-feedback">
         {% for error in field.errors %}
           <span>{{ error }}</span>
         {% endfor %}
       </div>
     {% else %}
-      {{ field(class="form-control", **kwargs) | safe }}
+      {{ field(class=input_class) | safe }}
     {% endif %}
   </div>
 {% endmacro %}

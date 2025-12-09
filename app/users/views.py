@@ -2,8 +2,9 @@ from flask import request, redirect, url_for, render_template, flash, session
 from flask_login import login_user, logout_user, login_required, current_user
 from app import db
 from . import users_bp
-from app.forms import LoginForm, RegistrationForm
+from app.forms import LoginForm, RegistrationForm, UpdateAccountForm, ChangePasswordForm
 from app.posts.models import User
+from app.utils import save_picture
 
 
 @users_bp.route("/hi/<string:name>")
@@ -37,7 +38,7 @@ def register():
         db.session.add(user)
         db.session.commit()
         
-        flash(f'Обліковий запис для {form.username.data} успішно створено! Тепер ви можете увійти.', 'success')
+        flash(f'Обліковий запис для {form.username.data} успішно створено!', 'success')
         
         login_user(user)
         return redirect(url_for('users.account'))
@@ -60,28 +61,73 @@ def login():
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember.data)
             
-            remember_message = " (з опцією 'Запам'ятати мене')" if form.remember.data else ""
-            flash(f'Ви успішно увійшли як {user.username}{remember_message}!', 'success')
+            flash(f'Ви успішно увійшли як {user.username}!', 'success')
             
             next_page = request.args.get('next')
             return redirect(next_page) if next_page else redirect(url_for('users.account'))
         else:
-            flash('Неправильне ім\'я користувача або пароль! Спробуйте ще раз.', 'danger') 
+            flash('Неправильне ім\'я користувача або пароль!', 'danger') 
 
     return render_template('users/login.html', form=form, title='Вхід')
 
 
-@users_bp.route('/account')
+@users_bp.route('/account', methods=['GET', 'POST'])
 @login_required
 def account():
-    """Сторінка профілю користувача (доступна тільки авторизованим)"""
-    return render_template('users/account.html', user=current_user, title='Профіль')
+    """Сторінка профілю користувача з можливістю оновлення"""
+    form = UpdateAccountForm()
+    
+    if form.validate_on_submit():
+        current_user.username = form.username.data
+        current_user.email = form.email.data
+        current_user.about_me = form.about_me.data
+        
+        if form.picture.data:
+            picture_file = save_picture(form.picture.data)
+            current_user.image = picture_file
+        
+        db.session.commit()
+        flash('Ваш профіль успішно оновлено!', 'success')
+        return redirect(url_for('users.account'))
+    
+    elif request.method == 'GET':
+        form.username.data = current_user.username
+        form.email.data = current_user.email
+        form.about_me.data = current_user.about_me
+    
+    image_filename = current_user.image if current_user.image else 'profile_default.jpg'
+    image_file = url_for('static', filename='profile_pics/' + image_filename)
+    
+    return render_template('users/account.html', 
+                          title='Профіль', 
+                          image_file=image_file, 
+                          form=form)
+
+@users_bp.route('/change_password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    """Зміна пароля користувача"""
+    form = ChangePasswordForm()
+    
+    if form.validate_on_submit():
+        if current_user.check_password(form.old_password.data):
+            current_user.set_password(form.new_password.data)
+            db.session.commit()
+            
+            flash('Ваш пароль успішно змінено!', 'success')
+            return redirect(url_for('users.account'))
+        else:
+            flash('Поточний пароль неправильний!', 'danger')
+    
+    return render_template('users/change_password.html', 
+                          title='Зміна пароля', 
+                          form=form)
 
 
 @users_bp.route('/all_users')
 @login_required
 def all_users():
-    """Список всіх зареєстрованих користувачів (доступно тільки авторизованим)"""
+    """Список всіх зареєстрованих користувачів"""
     stmt = db.select(User).order_by(User.id)
     users = db.session.scalars(stmt).all()
     

@@ -55,6 +55,14 @@ def create_app(config_name='default'):
         def load_user(user_id):
             return db.session.get(User, int(user_id))
     
+    @app.before_request
+    def before_request():
+        from flask_login import current_user
+        from datetime import datetime
+        if current_user.is_authenticated:
+            current_user.last_seen = datetime.utcnow()
+            db.session.commit()
+    
     from app.users import users_bp
     app.register_blueprint(users_bp, url_prefix='/users')
     
@@ -72,3 +80,6 @@ def create_app(config_name='default'):
         return render_template('404.html'), 404
     
     return app
+
+
+__all__ = ['create_app', 'db']
